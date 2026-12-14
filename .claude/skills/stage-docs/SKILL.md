@@ -21,6 +21,11 @@ Keep the current stage README complete, in plain human language.
      its own small command block and table. Never one long block mixing different goals.
    - **YAML files** (manifests, configs): show the full file in the step, then a `| Line | Meaning |`
      table covering every line. No field goes unexplained.
+   - **Every step opens with a plain-words block**, before any YAML or commands:
+     **The problem** (what was wrong before), **The purpose** (what this step does),
+     **If we don't** (what goes wrong without it), **After this step** (what is better),
+     and a **Restaurant** line. Short bullets, no jargon. A step with two topics
+     gets one block per topic (e.g. 5a, 5b).
    - **Explanations tied to one step** go inside that step, before its commands.
    - **General concepts and diagrams** (used across steps) go under Concepts. Use simple words or analogies
      (the project uses a restaurant analogy). Plain ASCII diagrams, no emojis.
@@ -29,6 +34,12 @@ Keep the current stage README complete, in plain human language.
    - **Choices** go under Why, one line each: what we chose and why.
    - **Problems and fixes** go as a note under the step where they happened.
    - **Exercises** that break something on purpose go under Break it.
+   - **Inspect**: commands to look inside what the stage built: live YAML (`kubectl get -o yaml`),
+     `describe`, events, `ownerReferences`, logs, and what each controller did. Explain every
+     field that matters in the live YAML, including ones Kubernetes added (status, defaults).
+   - **Production notes**: what in this stage is production-grade, what is a local stand-in
+     (e.g. kind, `kind load`), and the production equivalent. Never present a demo shortcut
+     as best practice.
 5. Never edit "What I learned". The user writes it.
 6. Tell the user in 1-3 lines what changed. Do not commit.
 

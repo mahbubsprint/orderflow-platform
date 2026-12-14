@@ -20,4 +20,9 @@ disable-model-invocation: true
 6. Commit each group, staging only its files: `git add <files>` then `git commit`.
    Never use `git add .` or `git add -A`.
 7. Show `git log --oneline` for the new commits.
-8. Ask before pushing. Never push without the user's OK.
+8. Push: the step-5 OK covers the push too, so show the plan as "commit + push".
+   - Never push `main`. Never force-push.
+   - First push of a branch: `git push -u origin <branch>`. Later: `git push`.
+   - If the push fails (e.g. no stored credentials), show the error and give the
+     user the exact command to run in their own terminal.
+9. Show the result and the GitHub link to open the pull request.

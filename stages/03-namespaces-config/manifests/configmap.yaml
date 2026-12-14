@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-config
+  namespace: orderflow
+  labels:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/version: "1.2.1"
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: orderflow
+    app.kubernetes.io/managed-by: kubectl
+# Only settings that differ per environment. Values are always text, so numbers need quotes
+data:
+  LOG_LEVEL: "info"
+  MAX_ORDER_QTY: "5"
