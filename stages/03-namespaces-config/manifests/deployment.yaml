@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: orderflow
+  labels:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/version: "1.2.1"
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: orderflow
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  replicas: 3
+  # Immutable after creation: only labels that never change
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+      app.kubernetes.io/instance: orders
+  template:
+    metadata:
+      # Must include the selector labels
+      labels:
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/version: "1.2.1"
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: orderflow
+        app.kubernetes.io/managed-by: kubectl
+    spec:
+      containers:
+        - name: orders
+          # Keep the tag equal to the version label (Helm makes this one value in Stage 11)
+          image: orders:1.2.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            # Named port: the Service targets "http", so the number lives only here
+            - name: http
+              containerPort: 3000
+          # Load every key of the ConfigMap as an environment variable
+          envFrom:
+            - configMapRef:
+                name: orders-config
