@@ -9,6 +9,18 @@ Owner is a principal engineer learning by building. Roadmap: see stages/.
 - The user types key commands; explain, then verify.
 - Never start the next stage without approval.
 
+## Production standards
+- Production-grade project. Always recommend the real-world best practice, never a demo shortcut.
+- Local stand-ins (kind, kind load) must name their production equivalent and be listed
+  in README "Production readiness" until the stage that closes them.
+- Never invent fake use cases to teach a feature; teach it where it is really needed.
+- Every app object: standard labels app.kubernetes.io/name, /instance, /version, /component,
+  /part-of, /managed-by. Selectors use only /name and /instance (they never change).
+  Shared objects (Namespace): /name, /part-of, /managed-by.
+- From Stage 4: probes, requests/limits, securityContext (runAsNonRoot, readOnlyRootFilesystem,
+  drop ALL capabilities, seccomp RuntimeDefault), base images pinned by digest.
+- Every stage has an "Inspect" section: live YAML, events, owners, logs, what controllers did.
+
 ## Git workflow (real-world practice)
 - Each stage on its own branch: `stage/NN-name` (e.g. `stage/00-foundations`).
 - Open a PR to main, user reviews, then merge. Never commit stage work directly to main.
@@ -31,13 +43,13 @@ Owner is a principal engineer learning by building. Roadmap: see stages/.
 
 ## Code and manifests
 - App: Node.js in app/. Containers run as non-root, multi-stage Dockerfile.
-- Manifests in stages/NN-name/manifests/. Always set labels. From Stage 4, also probes and resource requests/limits.
+- Manifests in stages/NN-name/manifests/. Follow "Production standards" above.
 - Prefer plain YAML until Stage 11 (Helm).
 
 ## Commands
 - Create cluster (Docker Desktop must be running): kind create cluster --config stages/00-foundations/kind-config.yaml
 - Delete cluster: kind delete cluster --name orderflow
-- Context: kind-orderflow
+- Context: kind-orderflow. App namespace (context default from Stage 3): orderflow
 
 ## Layout
 app/  stages/  .claude/
