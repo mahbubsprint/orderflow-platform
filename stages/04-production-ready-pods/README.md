@@ -238,6 +238,10 @@ before it reaches guests (prod).
 
 ## Steps
 
+> **Next:** Step 2, Part 5 (time a 1.3.0 Pod stopping), then Part 6 (zero-error rollout).
+> Open: approve the roadmap draft in the root README, and decide TypeScript from Stage 5,
+> GHCR instead of the local registry (step 6), and EKS or GKE.
+
 ### Step 1 [Dev]: clean shutdown and health endpoints
 
 **The problem:**
