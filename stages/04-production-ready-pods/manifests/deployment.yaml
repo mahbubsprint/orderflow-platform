@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: orderflow
+  labels:
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/version: "1.3.0"
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: orderflow
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  replicas: 3
+  # Immutable after creation: only labels that never change
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: orders
+      app.kubernetes.io/instance: orders
+  template:
+    metadata:
+      # Must include the selector labels
+      labels:
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/version: "1.3.0"
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: orderflow
+        app.kubernetes.io/managed-by: kubectl
+    spec:
+      # Shutdown budget: preStop 5s + app drain (max 10s) = 15s, well under 30s
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: orders
+          # Keep the tag equal to the version label (Helm makes this one value in Stage 11)
+          image: orders:1.3.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            # Named port: the Service targets "http", so the number lives only here
+            - name: http
+              containerPort: 3000
+          # Load every key of the ConfigMap as an environment variable
+          envFrom:
+            - configMapRef:
+                name: orders-config
+          # Has the app started? Holds back the other probes until it passes (up to 2s x 15 = 30s)
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 2
+            failureThreshold: 15
+          # Can it take traffic? Fails -> removed from the Service, no restart
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 1
+            failureThreshold: 2
+          # Is it alive? Fails 3 times in a row (about 30s) -> container restarted
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          lifecycle:
+            # Wait 5s before SIGTERM so the Service stops sending traffic here first
+            preStop:
+              sleep:
+                seconds: 5

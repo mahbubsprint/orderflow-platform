@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: orderflow
+  # Shared space, not an app: no version, component or instance
+  labels:
+    app.kubernetes.io/name: orderflow
+    app.kubernetes.io/part-of: orderflow
+    app.kubernetes.io/managed-by: kubectl
