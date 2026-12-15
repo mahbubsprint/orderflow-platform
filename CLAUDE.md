@@ -4,10 +4,25 @@ Event-driven order platform, built stage by stage to learn Kubernetes.
 Owner is a principal engineer learning by building. Roadmap: see stages/.
 
 ## Working rules
-- Be precise. Short answers, no extra explanation.
+- Be precise. Short answers, answer exactly what was asked, no long recaps.
 - One stage at a time. Plan first, wait for the user's "go", build, wait for review.
-- The user types key commands; explain, then verify.
 - Never start the next stage without approval.
+- Before any new step, tool, library or code change, explain it in plain words first:
+  the problem, the purpose, if we don't, after this step, and a restaurant analogy.
+  A technical plan table alone is not enough. Then wait for "go".
+- The user types the commands they are given. Never run those commands yourself, not
+  even read-only ones. Wait for the pasted output, then verify from it.
+  Run only your own separate checks.
+- Every explanation given in chat (questions, "what happens if") also goes into the current
+  stage README, without being asked.
+- Give commands that can be copied and run as is: no `<placeholder>` (PowerShell reads `<`
+  as an operator). Use variables, e.g. `$pod = kubectl get pods ... -o jsonpath=...`.
+
+## Working on two computers (Windows and Mac)
+- Git is the only bridge. Each computer has its own Claude session and its own kind cluster.
+- Start: `git pull`, then continue from the current stage README.
+- Stop: write "Next: ..." at the top of the current stage's Steps, then `/commit` (it pushes).
+- Rebuild a missing cluster from the commands in "Commands" below and the stage manifests.
 
 ## Production standards
 - Production-grade project. Always recommend the real-world best practice, never a demo shortcut.
