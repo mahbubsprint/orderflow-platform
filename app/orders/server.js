@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import envSchema from "env-schema";
+import closeWithGrace from "close-with-grace";
 import { randomUUID } from "node:crypto";
 import { hostname } from "node:os";
 
@@ -62,7 +63,16 @@ const createOrderSchema = {
   },
 };
 
-app.get("/healthz", async () => ({ status: "ok", pod: podName }));
+// Health endpoints for Kubernetes probes (Stage 4 step 2). Internal only, never exposed by Ingress.
+// logLevel "warn": no request log line for every probe call (noise every few seconds)
+const healthRoute = { logLevel: "warn" };
+
+// Liveness: is the process alive? No dependency checks (a DB outage must not restart every Pod)
+app.get("/livez", healthRoute, async () => ({ status: "ok" }));
+
+// Readiness: can this Pod take traffic? Stage 6 adds the database check here.
+// While shutting down, Fastify answers 503 on every route by itself (return503OnClosing).
+app.get("/readyz", healthRoute, async () => ({ status: "ok" }));
 
 app.get("/orders", async () => orders);
 
@@ -74,6 +84,18 @@ app.post("/orders", { schema: createOrderSchema }, async (request, reply) => {
   };
   orders.push(order);
   return reply.code(201).send(order);
+});
+
+// Graceful shutdown on SIGTERM (Kubernetes) or SIGINT (Ctrl+C), and on a crash:
+// stop taking new requests, finish the ones in progress, then exit.
+// delay: give up after 10s and exit 1, well before Kubernetes kills us at 30s.
+closeWithGrace({ delay: 10_000, logger: app.log }, async ({ signal, err }) => {
+  if (err) {
+    app.log.fatal({ err }, "crashed, shutting down");
+  } else {
+    app.log.info({ signal }, "shutting down");
+  }
+  await app.close();
 });
 
 // 0.0.0.0 = listen on all network interfaces, needed inside a container
