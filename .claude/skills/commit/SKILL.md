@@ -26,3 +26,8 @@ disable-model-invocation: true
    - If the push fails (e.g. no stored credentials), show the error and give the
      user the exact command to run in their own terminal.
 9. Show the result and the GitHub link to open the pull request.
+10. When the user says the pull request is merged:
+    - Check it: `git fetch origin` and `git log --oneline -3 origin/main` (the merge commit must be there).
+    - Update locally: `git checkout main`, `git pull`, `git branch -d <branch>`
+      (`-d` refuses unmerged branches; never use `-D`).
+    - Show `git status --short --branch` to confirm `main` is up to date and clean.
